@@ -1088,3 +1088,11 @@ footer li i { width: 18px; color: var(--plum-900); margin-right: 6px; }
 .pix-approved p { color: var(--plum-700); margin-bottom: 20px; }
 .pix-approved .btn { margin: 6px; }
 .pix-payment-view .success-icon.bad { background: #fdecec; color: #b3261e; }
+
+/* Envio de arquivos em lote (admin) */
+.lote-ajuda { color: #6b5a66; max-width: 760px; }
+.lote-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.lote-acoes label.btn { cursor: pointer; }
+.lote-reenviar { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+#lote-resumo { font-size: 15px; }
+#lote-lista td small { color: #a33; }

@@ -18,7 +18,8 @@ const FIREBASE_API_KEY = 'AIzaSyBhiNkiR7D_xI_W_2L2bLUG3gC1--HUn18'; // chave pú
 const SITE_URL = 'https://lojathemoment.shop';
 // E-mails que podem enviar arquivos pelo painel admin (mesma lista do admin.js)
 const ADMIN_EMAILS = ['rodrigoalveslima5533@gmail.com', 'tatianesilvasantos@live.com'];
-const MAX_ARQUIVO = 25 * 1024 * 1024; // limite do KV do Cloudflare
+const MAX_ARQUIVO = 95 * 1024 * 1024; // limite de envio do Worker (100 MB)
+const PARTE_KV = 20 * 1024 * 1024; // cada valor do KV aceita até 25 MB: arquivos maiores são guardados em partes
 const ALLOWED_ORIGINS = [
   SITE_URL, 'https://www.lojathemoment.shop',
   'http://lojathemoment.shop', 'http://www.lojathemoment.shop', // enquanto o HTTPS não estiver forçado
@@ -458,11 +459,18 @@ async function enviarArquivo(request, env, url) {
   const nome = decodeURIComponent(request.headers.get('X-Nome-Arquivo') || '') || `${produto}.studio3`;
   const body = await request.arrayBuffer();
   if (!body.byteLength) throw new HttpError(400, 'Arquivo vazio.');
-  if (body.byteLength > MAX_ARQUIVO) throw new HttpError(413, 'Arquivo maior que 25 MB.');
+  if (body.byteLength > MAX_ARQUIVO) throw new HttpError(413, 'Arquivo maior que 95 MB.');
   const type = request.headers.get('Content-Type') || 'application/octet-stream';
-  await kv(env).put(`${tipo}:${produto}`, body, {
-    metadata: { name: nome.slice(0, 200), type, size: body.byteLength, enviadoEm: new Date().toISOString() },
-  });
+  const meta = { name: nome.slice(0, 200), type, size: body.byteLength, enviadoEm: new Date().toISOString() };
+  if (body.byteLength <= PARTE_KV) {
+    await kv(env).put(`${tipo}:${produto}`, body, { metadata: meta });
+  } else {
+    const partes = Math.ceil(body.byteLength / PARTE_KV);
+    for (let i = 0; i < partes; i++) {
+      await kv(env).put(`${tipo}:${produto}:p${i}`, body.slice(i * PARTE_KV, (i + 1) * PARTE_KV));
+    }
+    await kv(env).put(`${tipo}:${produto}`, 'partes', { metadata: { ...meta, partes } });
+  }
   return { ok: true, nome, tamanho: body.byteLength };
 }
 
@@ -516,7 +524,26 @@ async function entregarArquivo(request, env, url) {
   }
   const meta = metadata || {};
   const nome = meta.name || `${produto}.studio3`;
-  return new Response(value, {
+  let corpo = value;
+  if (meta.partes) {
+    // arquivo grande: junta as partes na ordem, sem carregar tudo na memória
+    await value.cancel().catch(() => {});
+    const { readable, writable } = meta.size ? new FixedLengthStream(meta.size) : new TransformStream();
+    (async () => {
+      try {
+        for (let i = 0; i < meta.partes; i++) {
+          const parte = await kv(env).get(`${chave}:p${i}`, { type: 'stream' });
+          if (!parte) throw new Error('parte ausente');
+          await parte.pipeTo(writable, { preventClose: true });
+        }
+        await writable.close();
+      } catch (err) {
+        await writable.abort(err).catch(() => {});
+      }
+    })();
+    corpo = readable;
+  }
+  return new Response(corpo, {
     headers: {
       ...corsHeaders(request),
       'Content-Type': meta.type || 'application/octet-stream',

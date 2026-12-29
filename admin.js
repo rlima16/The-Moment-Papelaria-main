@@ -91,7 +91,7 @@ addProductForm.addEventListener('submit', async (event) => {
 
 // Envia o arquivo do topo (ou a prévia) para o servidor de arquivos (Cloudflare)
 async function enviarArquivoProduto(productId, file, tipo) {
-    if (file.size > 25 * 1024 * 1024) throw new Error(`"${file.name}" tem mais de 25 MB.`);
+    if (file.size > 95 * 1024 * 1024) throw new Error(`"${file.name}" tem mais de 95 MB.`);
     const token = await auth.currentUser.getIdToken();
     const resp = await fetch(`${PAYMENT_API_URL}/admin/arquivo?produto=${encodeURIComponent(productId)}&tipo=${tipo}`, {
         method: 'POST',
@@ -248,7 +248,7 @@ const TIPO_PAGAMENTO = { credit_card: 'cartão de crédito', debit_card: 'cartã
 let pedidosCache = [];
 
 function setActive(btn) {
-    [showOrdersBtn, showAddBtn, showManageBtn].forEach(b => b && b.classList.remove('active'));
+    [showOrdersBtn, showAddBtn, showManageBtn, document.getElementById('show-lote-view-btn')].forEach(b => b && b.classList.remove('active'));
     btn.classList.add('active');
 }
 

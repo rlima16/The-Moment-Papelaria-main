@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - The Moment</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="stylesheet" href="style.css?v=20261015">
+    <link rel="stylesheet" href="style.css?v=20261229">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -38,6 +38,7 @@
                 <li><button id="show-orders-view-btn"><i class="fa-solid fa-receipt"></i> Pedidos</button></li>
                 <li><button id="show-add-view-btn" class="active">Adicionar Produto</button></li>
                 <li><button id="show-manage-view-btn">Gerenciar Produtos</button></li>
+                <li><button id="show-lote-view-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Enviar arquivos em lote</button></li>
             </ul>
         </nav>
 
@@ -107,6 +108,22 @@
                 <div id="orders-list-container"><p>Carregando pedidos...</p></div>
             </div>
 
+            <div id="lote-view" class="hidden">
+                <h1>Enviar arquivos em lote</h1>
+                <p class="lote-ajuda">Escolha a pasta <strong>_arquivos-topos</strong> (dentro da pasta do site) ou selecione vários arquivos .studio3.
+                O começo do nome de cada arquivo (antes de <code>__</code>) diz a qual produto ele pertence. Arquivos que já foram enviados são pulados.</p>
+                <div class="lote-acoes">
+                    <label class="btn btn-secondary"><i class="fa-regular fa-folder-open"></i> Escolher pasta
+                        <input type="file" id="lote-pasta" webkitdirectory directory multiple hidden></label>
+                    <label class="btn btn-secondary"><i class="fa-regular fa-file"></i> Escolher arquivos
+                        <input type="file" id="lote-arquivos" multiple accept=".studio3,.zip,.pdf,.png,.jpg" hidden></label>
+                    <label class="lote-reenviar"><input type="checkbox" id="lote-reenviar"> Enviar de novo mesmo os que já têm arquivo</label>
+                    <button type="button" id="lote-iniciar" class="btn" disabled><i class="fa-solid fa-upload"></i> Enviar</button>
+                </div>
+                <p id="lote-resumo"></p>
+                <div id="lote-lista"></div>
+            </div>
+
             <div id="manage-products-view" class="hidden">
                 <h1>Gerenciar Produtos</h1>
                 <div id="products-list-container"></div>
@@ -114,6 +131,7 @@
         </main>
     </div>
     <script type="module" src="firebase-auth.js?v=20261015"></script>
-    <script type="module" src="admin.js?v=20261015"></script>
+    <script type="module" src="admin.js?v=20261229"></script>
+    <script type="module" src="admin-lote.js?v=20261229"></script>
 </body>
 </html>

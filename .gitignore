@@ -77,3 +77,6 @@ backup-antes-novo-visual/
 .wrangler/
 *firebase-adminsdk*.json
 *service-account*.json
+
+# Arquivos .studio3 dos produtos (nunca publicar)
+_arquivos-topos/
