@@ -782,6 +782,8 @@ p { margin: 0 0 1em; }
 .help-page details p { margin: 0 0 14px; color: var(--plum-700); }
 .help-page ul { color: var(--plum-700); }
 
+.help-central { max-width: 820px; margin: 0 auto; padding: 10px 20px 24px; }
+
 /* ---------- Rodapé ---------- */
 footer {
     background: var(--blush-300);
